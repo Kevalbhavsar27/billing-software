@@ -1,0 +1,631 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Due Report | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Due Report
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.due-report-page{
+    position:relative;
+}
+
+.due-report-header{
+    background:
+        linear-gradient(135deg,rgba(220,38,38,.94),rgba(249,115,22,.90)),
+        url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    border-radius:28px;
+    padding:32px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(220,38,38,.22);
+}
+
+.due-report-header::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    right:-100px;
+    top:-100px;
+}
+
+.due-report-header-content{
+    position:relative;
+    z-index:2;
+}
+
+.report-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.report-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.report-subtitle{
+    color:rgba(255,255,255,.86);
+    font-size:15px;
+    margin-bottom:0;
+}
+
+.print-btn{
+    border-radius:15px;
+    padding:12px 18px;
+    font-weight:900;
+    border:0;
+    background:#fff;
+    color:#dc2626;
+    box-shadow:0 12px 28px rgba(0,0,0,.18);
+}
+
+.print-btn:hover{
+    background:#fef2f2;
+    color:#b91c1c;
+    transform:translateY(-2px);
+}
+
+.summary-card{
+    border:none;
+    border-radius:26px;
+    background:#fff;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    overflow:hidden;
+}
+
+.summary-body{
+    padding:26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.summary-label{
+    color:#64748b;
+    font-size:13px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+}
+
+.summary-number{
+    font-size:34px;
+    font-weight:900;
+    color:#dc2626;
+    margin-top:6px;
+}
+
+.summary-icon{
+    width:64px;
+    height:64px;
+    border-radius:20px;
+    background:linear-gradient(135deg,#dc2626,#f97316);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    box-shadow:0 14px 28px rgba(220,38,38,.22);
+}
+
+.report-card{
+    border:none;
+    border-radius:28px;
+    background:#fff;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    overflow:hidden;
+}
+
+.report-card-header{
+    padding:24px 28px;
+    background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.report-card-title{
+    font-size:21px;
+    font-weight:900;
+    color:#020617;
+    margin:0;
+}
+
+.report-card-text{
+    color:#64748b;
+    font-size:14px;
+    margin:4px 0 0;
+}
+
+.search-box{
+    position:relative;
+    width:320px;
+    max-width:100%;
+}
+
+.search-box i{
+    position:absolute;
+    left:15px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#64748b;
+}
+
+.search-box input{
+    width:100%;
+    min-height:46px;
+    border-radius:15px;
+    border:1px solid #e2e8f0;
+    background:#fff;
+    padding-left:42px;
+    font-size:14px;
+    outline:none;
+    transition:.25s;
+}
+
+.search-box input:focus{
+    border-color:#dc2626;
+    box-shadow:0 0 0 4px rgba(220,38,38,.10);
+}
+
+.due-table{
+    border-collapse:separate;
+    border-spacing:0 12px;
+    margin-bottom:0;
+}
+
+.due-table thead th{
+    border:none;
+    color:#64748b;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-weight:900;
+    padding:10px 16px;
+    white-space:nowrap;
+}
+
+.due-table tbody tr{
+    background:#f8fafc;
+    box-shadow:0 6px 16px rgba(15,23,42,.04);
+    transition:.25s;
+}
+
+.due-table tbody tr:hover{
+    background:#fff7ed;
+    transform:scale(1.004);
+}
+
+.due-table tbody td{
+    border:none;
+    padding:16px;
+    vertical-align:middle;
+    font-size:14px;
+    white-space:nowrap;
+}
+
+.due-table tbody tr td:first-child{
+    border-radius:16px 0 0 16px;
+}
+
+.due-table tbody tr td:last-child{
+    border-radius:0 16px 16px 0;
+}
+
+.invoice-no{
+    font-weight:900;
+    color:#2563eb;
+}
+
+.customer-name{
+    font-weight:900;
+    color:#020617;
+}
+
+.phone-text{
+    color:#475569;
+    font-weight:700;
+}
+
+.total-text{
+    font-weight:900;
+    color:#020617;
+}
+
+.paid-text{
+    font-weight:900;
+    color:#15803d;
+}
+
+.due-text{
+    font-weight:900;
+    color:#b91c1c;
+}
+
+.status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border-radius:999px;
+    padding:8px 12px;
+    font-weight:900;
+    font-size:12.5px;
+}
+
+.status-paid{
+    background:rgba(22,163,74,.12);
+    color:#15803d;
+}
+
+.status-partial{
+    background:rgba(245,158,11,.15);
+    color:#92400e;
+}
+
+.status-unpaid{
+    background:rgba(220,38,38,.12);
+    color:#b91c1c;
+}
+
+.empty-box{
+    padding:55px 20px;
+    text-align:center;
+    color:#64748b;
+}
+
+.empty-icon{
+    width:76px;
+    height:76px;
+    border-radius:24px;
+    margin:0 auto 18px;
+    background:#fef2f2;
+    color:#dc2626;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:36px;
+}
+
+@media(max-width:768px){
+    .due-report-header{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .report-title{
+        font-size:26px;
+    }
+
+    .due-report-header .text-md-end{
+        text-align:left!important;
+        margin-top:18px;
+    }
+
+    .print-btn{
+        width:100%;
+    }
+
+    .summary-body{
+        padding:22px;
+    }
+
+    .summary-number{
+        font-size:28px;
+    }
+
+    .summary-icon{
+        width:56px;
+        height:56px;
+        font-size:25px;
+    }
+
+    .report-card-header{
+        padding:20px;
+    }
+
+    .search-box{
+        width:100%;
+    }
+
+    .report-card .card-body{
+        padding:20px!important;
+    }
+
+    .due-table tbody td{
+        padding:13px;
+        font-size:13px;
+    }
+}
+
+@media print{
+    .sidebar,
+    .top-navbar,
+    .no-print{
+        display:none!important;
+    }
+
+    .main-content{
+        margin-left:0!important;
+    }
+
+    .content-area{
+        padding:0!important;
+    }
+
+    body{
+        background:#fff!important;
+    }
+
+    .summary-card,
+    .report-card{
+        box-shadow:none!important;
+        border-radius:0!important;
+    }
+
+    .due-table tbody tr{
+        box-shadow:none!important;
+        background:#fff!important;
+    }
+
+    .due-table tbody td,
+    .due-table thead th{
+        border:1px solid #e5e7eb!important;
+    }
+
+    .search-box{
+        display:none!important;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="due-report-page">
+
+    <!-- HEADER -->
+    <div class="due-report-header mb-4 no-print">
+
+        <div class="row align-items-center due-report-header-content">
+
+            <div class="col-md-8">
+
+                <div class="report-badge">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Pending Payment Analytics
+                </div>
+
+                <h3 class="report-title">
+                    Due Report
+                </h3>
+
+                <p class="report-subtitle">
+                    Customer pending payment report with invoice, paid amount and due amount details.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <button onclick="window.print()" class="btn print-btn">
+                    <i class="bi bi-printer me-1"></i>
+                    Print Report
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PRINT TITLE -->
+    <div class="d-none d-print-block mb-4">
+        <h2 class="fw-bold">Due Report</h2>
+        <p>Customer pending payment report.</p>
+        <hr>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="card summary-card mb-4">
+
+        <div class="summary-body">
+
+            <div>
+                <div class="summary-label">
+                    Total Pending Due
+                </div>
+
+                <div class="summary-number">
+                    ₹{{ total_due }}
+                </div>
+            </div>
+
+            <div class="summary-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card report-card">
+
+        <div class="report-card-header no-print">
+
+            <div>
+                <h4 class="report-card-title">
+                    Pending Due Records
+                </h4>
+
+                <p class="report-card-text">
+                    Search invoice, customer, phone, amount or status inside this report.
+                </p>
+            </div>
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="dueSearch" placeholder="Search invoice, customer, phone...">
+            </div>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="table-responsive">
+                <table class="table due-table align-middle" id="dueTable">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Invoice</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for invoice in invoices %}
+                        <tr>
+                            <td class="fw-bold text-muted">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                <span class="invoice-no">
+                                    {{ invoice.invoice_number }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="customer-name">
+                                    {{ invoice.customer.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="phone-text">
+                                    {{ invoice.customer.phone }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="total-text">
+                                    ₹{{ invoice.grand_total }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="paid-text">
+                                    ₹{{ invoice.paid_amount }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="due-text">
+                                    ₹{{ invoice.due_amount }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if invoice.payment_status == 'Paid' %}
+                                    <span class="status-badge status-paid">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Paid
+                                    </span>
+                                {% elif invoice.payment_status == 'Partial' %}
+                                    <span class="status-badge status-partial">
+                                        <i class="bi bi-clock-history"></i>
+                                        Partial
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-unpaid">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                        Unpaid
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-box">
+                                    <div class="empty-icon">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </div>
+
+                                    <h5 class="fw-bold text-dark">
+                                        No pending due
+                                    </h5>
+
+                                    <p class="mb-0">
+                                        All customer payments are cleared.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const dueSearch = document.getElementById("dueSearch");
+const dueRows = document.querySelectorAll("#dueTable tbody tr");
+
+if (dueSearch) {
+    dueSearch.addEventListener("keyup", function () {
+        const value = this.value.toLowerCase();
+
+        dueRows.forEach(function (row) {
+            const text = row.innerText.toLowerCase();
+
+            if (text.includes(value)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+}
+</script>
+
+{% endblock %}

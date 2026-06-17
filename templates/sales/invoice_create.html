@@ -1,0 +1,690 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Create Invoice | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Create Invoice
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.invoice-page{
+    position:relative;
+}
+
+.invoice-header{
+    background:
+        linear-gradient(135deg,rgba(37,99,235,.94),rgba(124,58,237,.92)),
+        url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    border-radius:28px;
+    padding:32px;
+    color:#fff;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 20px 50px rgba(37,99,235,.24);
+}
+
+.invoice-header::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    right:-100px;
+    top:-100px;
+}
+
+.invoice-header-content{
+    position:relative;
+    z-index:2;
+}
+
+.header-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.header-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.header-subtitle{
+    color:rgba(255,255,255,.86);
+    font-size:15px;
+    margin-bottom:0;
+}
+
+.header-btn{
+    border-radius:14px;
+    padding:11px 18px;
+    font-weight:800;
+    border:0;
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    backdrop-filter:blur(10px);
+}
+
+.header-btn:hover{
+    background:#fff;
+    color:#2563eb;
+}
+
+.invoice-card{
+    border:none;
+    border-radius:28px;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    overflow:hidden;
+    background:#fff;
+}
+
+.invoice-card-header{
+    padding:22px 26px;
+    background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+}
+
+.invoice-card-title{
+    font-size:20px;
+    font-weight:900;
+    color:#020617;
+    margin:0;
+}
+
+.invoice-card-text{
+    color:#64748b;
+    font-size:14px;
+    margin:4px 0 0;
+}
+
+.form-label{
+    font-size:13.5px;
+    font-weight:800;
+    color:#334155;
+    margin-bottom:8px;
+}
+
+.form-control,
+.form-select{
+    min-height:48px;
+    border-radius:15px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    font-size:14px;
+    transition:.25s;
+}
+
+.form-control:focus,
+.form-select:focus{
+    background:#fff;
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+
+.add-product-btn{
+    border-radius:14px;
+    padding:10px 16px;
+    font-weight:800;
+    box-shadow:0 10px 22px rgba(37,99,235,.18);
+}
+
+.invoice-table{
+    border-collapse:separate;
+    border-spacing:0 12px;
+    margin-bottom:0;
+}
+
+.invoice-table thead th{
+    border:none;
+    color:#64748b;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-weight:900;
+    white-space:nowrap;
+}
+
+.invoice-table tbody tr{
+    background:#f8fafc;
+    box-shadow:0 6px 16px rgba(15,23,42,.04);
+    transition:.25s;
+}
+
+.invoice-table tbody tr:hover{
+    background:#eef2ff;
+}
+
+.invoice-table tbody td{
+    border:none;
+    padding:14px;
+    vertical-align:middle;
+}
+
+.invoice-table tbody tr td:first-child{
+    border-radius:16px 0 0 16px;
+}
+
+.invoice-table tbody tr td:last-child{
+    border-radius:0 16px 16px 0;
+}
+
+.delete-btn{
+    border-radius:12px;
+    font-weight:800;
+    padding:9px 12px;
+}
+
+.readonly-input{
+    background:#eef2ff!important;
+    color:#1e40af;
+    font-weight:800;
+}
+
+.summary-box{
+    background:linear-gradient(135deg,#f8fafc,#eef2ff);
+    border:1px solid #e2e8f0;
+    border-radius:22px;
+    padding:20px;
+}
+
+.summary-input{
+    font-weight:900;
+}
+
+.grand-total-input{
+    background:#ecfdf5!important;
+    color:#15803d!important;
+    font-weight:900;
+    font-size:18px;
+}
+
+.due-input{
+    background:#fef2f2!important;
+    color:#b91c1c!important;
+    font-weight:900;
+}
+
+.status-input{
+    background:#fff7ed!important;
+    color:#92400e!important;
+    font-weight:900;
+}
+
+.action-bar{
+    margin-top:24px;
+    padding-top:22px;
+    border-top:1px solid #e2e8f0;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.create-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    border:0;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    box-shadow:0 12px 28px rgba(22,163,74,.24);
+}
+
+.create-btn:hover{
+    transform:translateY(-2px);
+}
+
+.cancel-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    background:#f1f5f9;
+    color:#334155;
+    border:0;
+}
+
+.cancel-btn:hover{
+    background:#e2e8f0;
+    color:#020617;
+}
+
+.mobile-product-card{
+    display:none;
+}
+
+@media(max-width:768px){
+    .invoice-header{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .header-title{
+        font-size:26px;
+    }
+
+    .invoice-header .text-md-end{
+        text-align:left!important;
+        margin-top:18px;
+    }
+
+    .invoice-card-header{
+        padding:20px;
+    }
+
+    .invoice-card .card-body{
+        padding:20px!important;
+    }
+
+    .invoice-table tbody td{
+        padding:12px;
+        font-size:13px;
+        min-width:130px;
+    }
+
+    .action-bar{
+        display:grid;
+    }
+
+    .create-btn,
+    .cancel-btn{
+        width:100%;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="invoice-page">
+
+    <div class="invoice-header mb-4">
+        <div class="row align-items-center invoice-header-content">
+
+            <div class="col-md-8">
+                <div class="header-badge">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    Billing Invoice
+                </div>
+
+                <h3 class="header-title">
+                    Create Invoice
+                </h3>
+
+                <p class="header-subtitle">
+                    Create billing invoice with GST, product stock update, payment tracking and due amount.
+                </p>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'invoice_list' %}" class="btn header-btn">
+                    <i class="bi bi-list-ul me-1"></i>
+                    Invoice List
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <form method="POST" id="invoiceForm">
+        {% csrf_token %}
+
+        <!-- CUSTOMER DETAILS -->
+        <div class="card invoice-card mb-4">
+
+            <div class="invoice-card-header">
+                <div>
+                    <h5 class="invoice-card-title">
+                        Customer Details
+                    </h5>
+                    <p class="invoice-card-text">
+                        Select customer and add invoice notes.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+                    Step 1
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Select Customer *
+                        </label>
+
+                        <select name="customer" class="form-select" required>
+                            <option value="">Select Customer</option>
+
+                            {% for customer in customers %}
+                                <option value="{{ customer.id }}">
+                                    {{ customer.name }} - {{ customer.phone }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Notes
+                        </label>
+
+                        <input
+                            type="text"
+                            name="notes"
+                            class="form-control"
+                            placeholder="Invoice notes"
+                        >
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="card invoice-card mb-4">
+
+            <div class="invoice-card-header">
+                <div>
+                    <h5 class="invoice-card-title">
+                        Products
+                    </h5>
+                    <p class="invoice-card-text">
+                        Add products, quantity, GST and auto-calculate totals.
+                    </p>
+                </div>
+
+                <button type="button" class="btn btn-primary add-product-btn" onclick="addRow()">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="table-responsive">
+                    <table class="table invoice-table align-middle" id="invoiceTable">
+
+                        <thead>
+                            <tr>
+                                <th width="35%">Product</th>
+                                <th width="10%">Qty</th>
+                                <th width="15%">Price</th>
+                                <th width="10%">GST %</th>
+                                <th width="15%">Total</th>
+                                <th width="10%">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="invoiceBody">
+                            <tr>
+                                <td>
+                                    <select name="product[]" class="form-select product-select" onchange="updateRow(this)" required>
+                                        <option value="">Select Product</option>
+
+                                        {% for product in products %}
+                                        <option
+                                            value="{{ product.id }}"
+                                            data-price="{{ product.price }}"
+                                            data-gst="{{ product.gst_percentage }}"
+                                            data-stock="{{ product.stock }}"
+                                        >
+                                            {{ product.name }} | ₹{{ product.price }} | Stock: {{ product.stock }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="quantity[]"
+                                        class="form-control qty-input"
+                                        value="1"
+                                        min="1"
+                                        onkeyup="calculateTotals()"
+                                        onchange="calculateTotals()"
+                                        required
+                                    >
+                                </td>
+
+                                <td>
+                                    <input type="text" class="form-control price-input readonly-input" readonly>
+                                </td>
+
+                                <td>
+                                    <input type="text" class="form-control gst-input readonly-input" readonly>
+                                </td>
+
+                                <td>
+                                    <input type="text" class="form-control total-input readonly-input" readonly>
+                                </td>
+
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm delete-btn" onclick="removeRow(this)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- INVOICE SUMMARY -->
+        <div class="card invoice-card">
+
+            <div class="invoice-card-header">
+                <div>
+                    <h5 class="invoice-card-title">
+                        Invoice Summary
+                    </h5>
+                    <p class="invoice-card-text">
+                        Final GST, discount, payment and due amount calculation.
+                    </p>
+                </div>
+
+                <span class="badge bg-success rounded-pill px-3 py-2">
+                    Final Step
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="summary-box">
+                    <div class="row g-4">
+
+                        <div class="col-md-3">
+                            <label class="form-label">Subtotal</label>
+                            <input type="text" id="subtotal" class="form-control summary-input readonly-input" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">GST Amount</label>
+                            <input type="text" id="gstAmount" class="form-control summary-input readonly-input" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Discount</label>
+                            <input
+                                type="number"
+                                step="0.01"
+                                name="discount"
+                                id="discount"
+                                class="form-control summary-input"
+                                value="0"
+                                onkeyup="calculateTotals()"
+                                onchange="calculateTotals()"
+                            >
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Grand Total</label>
+                            <input type="text" id="grandTotal" class="form-control grand-total-input" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Paid Amount</label>
+                            <input
+                                type="number"
+                                step="0.01"
+                                name="paid_amount"
+                                id="paidAmount"
+                                class="form-control summary-input"
+                                value="0"
+                                onkeyup="calculateTotals()"
+                                onchange="calculateTotals()"
+                            >
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Due Amount</label>
+                            <input type="text" id="dueAmount" class="form-control due-input" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Payment Status</label>
+                            <input type="text" id="paymentStatus" class="form-control status-input" readonly>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button type="submit" class="btn btn-success create-btn">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Create Invoice
+                    </button>
+
+                    <a href="{% url 'invoice_list' %}" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+function addRow() {
+    let tbody = document.getElementById('invoiceBody');
+    let firstRow = tbody.querySelector('tr');
+    let newRow = firstRow.cloneNode(true);
+
+    newRow.querySelector('.product-select').value = '';
+    newRow.querySelector('.qty-input').value = 1;
+    newRow.querySelector('.price-input').value = '';
+    newRow.querySelector('.gst-input').value = '';
+    newRow.querySelector('.total-input').value = '';
+
+    tbody.appendChild(newRow);
+    calculateTotals();
+}
+
+function removeRow(button) {
+    let tbody = document.getElementById('invoiceBody');
+
+    if (tbody.rows.length > 1) {
+        button.closest('tr').remove();
+        calculateTotals();
+    }
+}
+
+function updateRow(select) {
+    let row = select.closest('tr');
+    let option = select.options[select.selectedIndex];
+
+    let price = option.getAttribute('data-price') || 0;
+    let gst = option.getAttribute('data-gst') || 0;
+
+    row.querySelector('.price-input').value = parseFloat(price).toFixed(2);
+    row.querySelector('.gst-input').value = parseFloat(gst).toFixed(2);
+
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let subtotal = 0;
+    let gstAmount = 0;
+
+    document.querySelectorAll('#invoiceBody tr').forEach(function(row) {
+        let select = row.querySelector('.product-select');
+        let option = select.options[select.selectedIndex];
+
+        let price = parseFloat(option.getAttribute('data-price')) || 0;
+        let gst = parseFloat(option.getAttribute('data-gst')) || 0;
+        let qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+
+        let itemSubtotal = price * qty;
+        let itemGst = itemSubtotal * gst / 100;
+        let itemTotal = itemSubtotal + itemGst;
+
+        row.querySelector('.price-input').value = price.toFixed(2);
+        row.querySelector('.gst-input').value = gst.toFixed(2);
+        row.querySelector('.total-input').value = itemTotal.toFixed(2);
+
+        subtotal += itemSubtotal;
+        gstAmount += itemGst;
+    });
+
+    let discount = parseFloat(document.getElementById('discount').value) || 0;
+    let paidAmount = parseFloat(document.getElementById('paidAmount').value) || 0;
+
+    let grandTotal = subtotal + gstAmount - discount;
+
+    if (grandTotal < 0) {
+        grandTotal = 0;
+    }
+
+    let dueAmount = grandTotal - paidAmount;
+
+    if (dueAmount < 0) {
+        dueAmount = 0;
+    }
+
+    let status = 'Unpaid';
+
+    if (paidAmount >= grandTotal && grandTotal > 0) {
+        status = 'Paid';
+    } else if (paidAmount > 0) {
+        status = 'Partial';
+    }
+
+    document.getElementById('subtotal').value = subtotal.toFixed(2);
+    document.getElementById('gstAmount').value = gstAmount.toFixed(2);
+    document.getElementById('grandTotal').value = grandTotal.toFixed(2);
+    document.getElementById('dueAmount').value = dueAmount.toFixed(2);
+    document.getElementById('paymentStatus').value = status;
+}
+
+calculateTotals();
+</script>
+
+{% endblock %}

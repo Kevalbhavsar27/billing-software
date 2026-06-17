@@ -1,0 +1,600 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ title }} | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+{{ title }}
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .stock-form-page {
+        position: relative;
+    }
+
+    .stock-form-header {
+        background:
+            linear-gradient(
+                135deg,
+                {% if stock_type == 'IN' %}
+                    rgba(22,163,74,.94),
+                    rgba(37,99,235,.90)
+                {% else %}
+                    rgba(220,38,38,.94),
+                    rgba(249,115,22,.90)
+                {% endif %}
+            ),
+            url("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1600&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        padding: 32px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(15,23,42,.18);
+    }
+
+    .stock-form-header::after {
+        content: "";
+        position: absolute;
+        width: 270px;
+        height: 270px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.12);
+        right: -90px;
+        top: -90px;
+    }
+
+    .stock-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .header-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.22);
+        padding: 8px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .header-title {
+        font-size: 32px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .header-subtitle {
+        color: rgba(255,255,255,.86);
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+
+    .back-btn {
+        border-radius: 14px;
+        padding: 11px 18px;
+        font-weight: 800;
+        border: 0;
+        background: rgba(255,255,255,.18);
+        color: #fff;
+        backdrop-filter: blur(10px);
+    }
+
+    .back-btn:hover {
+        background: #fff;
+        {% if stock_type == 'IN' %}
+            color: #16a34a;
+        {% else %}
+            color: #dc2626;
+        {% endif %}
+    }
+
+    .stock-card {
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 18px 45px rgba(15,23,42,.10);
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .stock-card-header {
+        padding: 24px 28px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .stock-card-title {
+        font-size: 21px;
+        font-weight: 900;
+        color: #020617;
+        margin: 0;
+    }
+
+    .stock-card-text {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .type-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 9px 15px;
+        font-weight: 900;
+        font-size: 13px;
+    }
+
+    .type-in {
+        background: rgba(22,163,74,.12);
+        color: #15803d;
+    }
+
+    .type-out {
+        background: rgba(220,38,38,.12);
+        color: #b91c1c;
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 900;
+        color: #020617;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-section-title span {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        {% if stock_type == 'IN' %}
+            background: #ecfdf5;
+            color: #16a34a;
+        {% else %}
+            background: #fef2f2;
+            color: #dc2626;
+        {% endif %}
+    }
+
+    .form-label {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .form-select,
+    .form-control {
+        min-height: 50px;
+        border-radius: 15px;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+        font-size: 14px;
+        transition: .25s;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+        background-color: #fff;
+        {% if stock_type == 'IN' %}
+            border-color: #16a34a;
+            box-shadow: 0 0 0 4px rgba(22,163,74,.10);
+        {% else %}
+            border-color: #dc2626;
+            box-shadow: 0 0 0 4px rgba(220,38,38,.10);
+        {% endif %}
+    }
+
+    textarea.form-control {
+        min-height: 125px;
+        resize: vertical;
+    }
+
+    .help-text {
+        font-size: 12.5px;
+        color: #64748b;
+        margin-top: 7px;
+    }
+
+    .preview-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+        padding: 18px;
+        margin-top: 18px;
+    }
+
+    .preview-title {
+        font-size: 14px;
+        font-weight: 900;
+        color: #020617;
+        margin-bottom: 10px;
+    }
+
+    .preview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .preview-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .preview-value {
+        font-weight: 900;
+        color: #020617;
+        text-align: right;
+    }
+
+    .quantity-live {
+        {% if stock_type == 'IN' %}
+            color: #15803d;
+        {% else %}
+            color: #b91c1c;
+        {% endif %}
+    }
+
+    .action-bar {
+        margin-top: 26px;
+        padding-top: 24px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .submit-btn {
+        border-radius: 15px;
+        padding: 12px 24px;
+        font-weight: 900;
+        border: 0;
+        color: #fff;
+        transition: .25s;
+        {% if stock_type == 'IN' %}
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 12px 28px rgba(22,163,74,.25);
+        {% else %}
+            background: linear-gradient(135deg, #dc2626, #f97316);
+            box-shadow: 0 12px 28px rgba(220,38,38,.25);
+        {% endif %}
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        color: #fff;
+    }
+
+    .cancel-btn {
+        border-radius: 15px;
+        padding: 12px 24px;
+        font-weight: 900;
+        background: #f1f5f9;
+        color: #334155;
+        border: 0;
+    }
+
+    .cancel-btn:hover {
+        background: #e2e8f0;
+        color: #020617;
+    }
+
+    @media(max-width:768px) {
+        .stock-form-header {
+            padding: 26px;
+            border-radius: 22px;
+        }
+
+        .header-title {
+            font-size: 26px;
+        }
+
+        .stock-form-header .text-md-end {
+            text-align: left !important;
+            margin-top: 18px;
+        }
+
+        .stock-card-header {
+            padding: 20px;
+        }
+
+        .stock-card .card-body {
+            padding: 20px !important;
+        }
+
+        .action-bar {
+            display: grid;
+        }
+
+        .submit-btn,
+        .cancel-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="stock-form-page">
+
+    <!-- HEADER -->
+    <div class="stock-form-header mb-4">
+
+        <div class="row align-items-center stock-header-content">
+
+            <div class="col-md-8">
+
+                <div class="header-badge">
+                    {% if stock_type == 'IN' %}
+                        <i class="bi bi-box-arrow-in-down"></i>
+                        Stock In
+                    {% else %}
+                        <i class="bi bi-box-arrow-up"></i>
+                        Stock Out
+                    {% endif %}
+                </div>
+
+                <h3 class="header-title">
+                    {{ title }}
+                </h3>
+
+                <p class="header-subtitle">
+                    Update product stock manually and keep inventory records accurate.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <a href="{% url 'stock_history' %}" class="btn back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card stock-card">
+
+        <div class="stock-card-header">
+
+            <div>
+                <h4 class="stock-card-title">
+                    Stock Update Form
+                </h4>
+
+                <p class="stock-card-text">
+                    Select product, enter quantity and add update reason.
+                </p>
+            </div>
+
+            {% if stock_type == 'IN' %}
+                <span class="type-pill type-in">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Add Stock
+                </span>
+            {% else %}
+                <span class="type-pill type-out">
+                    <i class="bi bi-dash-circle-fill"></i>
+                    Remove Stock
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" id="stockUpdateForm">
+                {% csrf_token %}
+
+                <div class="form-section-title">
+                    <span>
+                        <i class="bi bi-box-seam"></i>
+                    </span>
+                    Product Stock Details
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Select Product *
+                        </label>
+
+                        <select name="product" class="form-select" id="productSelect" required>
+                            <option value="">Select Product</option>
+
+                            {% for product in products %}
+                            <option
+                                value="{{ product.id }}"
+                                data-name="{{ product.name }}"
+                                data-sku="{{ product.sku }}"
+                                data-stock="{{ product.stock }}"
+                            >
+                                {{ product.name }} | SKU: {{ product.sku }} | Stock: {{ product.stock }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="help-text">
+                            Choose the product whose stock you want to update.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Quantity *
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            class="form-control"
+                            id="quantityInput"
+                            min="1"
+                            placeholder="Enter quantity"
+                            required
+                        >
+
+                        <div class="help-text">
+                            Quantity must be greater than 0.
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">
+                            Note
+                        </label>
+
+                        <textarea
+                            name="note"
+                            class="form-control"
+                            id="noteInput"
+                            rows="4"
+                            placeholder="Reason for stock update"
+                        ></textarea>
+
+                        <div class="help-text">
+                            Example: New purchase, damaged item, manual correction, stock adjustment.
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- LIVE PREVIEW -->
+                <div class="preview-box">
+
+                    <div class="preview-title">
+                        <i class="bi bi-eye-fill me-1"></i>
+                        Live Stock Update Preview
+                    </div>
+
+                    <div class="preview-item">
+                        <span>Selected Product</span>
+                        <span class="preview-value" id="previewProduct">-</span>
+                    </div>
+
+                    <div class="preview-item">
+                        <span>SKU</span>
+                        <span class="preview-value" id="previewSku">-</span>
+                    </div>
+
+                    <div class="preview-item">
+                        <span>Current Stock</span>
+                        <span class="preview-value" id="previewStock">-</span>
+                    </div>
+
+                    <div class="preview-item">
+                        <span>Update Quantity</span>
+                        <span class="preview-value quantity-live" id="previewQuantity">0</span>
+                    </div>
+
+                    <div class="preview-item">
+                        <span>Action Type</span>
+                        <span class="preview-value">
+                            {% if stock_type == 'IN' %}
+                                Stock In
+                            {% else %}
+                                Stock Out
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="action-bar">
+
+                    {% if stock_type == 'IN' %}
+                        <button type="submit" class="btn submit-btn">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Add Stock
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn submit-btn">
+                            <i class="bi bi-dash-circle me-2"></i>
+                            Remove Stock
+                        </button>
+                    {% endif %}
+
+                    <a href="{% url 'stock_history' %}" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const productSelect = document.getElementById("productSelect");
+    const quantityInput = document.getElementById("quantityInput");
+
+    const previewProduct = document.getElementById("previewProduct");
+    const previewSku = document.getElementById("previewSku");
+    const previewStock = document.getElementById("previewStock");
+    const previewQuantity = document.getElementById("previewQuantity");
+
+    function updatePreview() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+
+        if (selectedOption && selectedOption.value !== "") {
+            previewProduct.innerText = selectedOption.getAttribute("data-name") || "-";
+            previewSku.innerText = selectedOption.getAttribute("data-sku") || "-";
+            previewStock.innerText = selectedOption.getAttribute("data-stock") || "-";
+        } else {
+            previewProduct.innerText = "-";
+            previewSku.innerText = "-";
+            previewStock.innerText = "-";
+        }
+
+        previewQuantity.innerText = quantityInput.value || "0";
+    }
+
+    if (productSelect) {
+        productSelect.addEventListener("change", updatePreview);
+    }
+
+    if (quantityInput) {
+        quantityInput.addEventListener("input", updatePreview);
+    }
+</script>
+
+{% endblock %}

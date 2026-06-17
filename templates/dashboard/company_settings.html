@@ -1,0 +1,590 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Company Settings | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Company Settings
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .settings-page {
+        position: relative;
+    }
+
+    .settings-header {
+        background:
+            linear-gradient(135deg, rgba(37,99,235,.94), rgba(124,58,237,.94)),
+            url("https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1600&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        padding: 32px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(37,99,235,.25);
+    }
+
+    .settings-header::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.10);
+        right: -90px;
+        top: -90px;
+    }
+
+    .settings-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .settings-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.16);
+        border: 1px solid rgba(255,255,255,.18);
+        padding: 8px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .settings-title {
+        font-size: 32px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .settings-subtitle {
+        color: rgba(255,255,255,.82);
+        margin-bottom: 0;
+        font-size: 15px;
+    }
+
+    .back-btn {
+        border-radius: 14px;
+        padding: 11px 18px;
+        font-weight: 700;
+        border: 0;
+        background: rgba(255,255,255,.18);
+        color: #fff;
+        backdrop-filter: blur(10px);
+    }
+
+    .back-btn:hover {
+        background: #fff;
+        color: #2563eb;
+    }
+
+    .settings-card {
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 18px 45px rgba(15,23,42,.10);
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .settings-card-header {
+        padding: 24px 28px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .settings-card-title {
+        font-size: 20px;
+        font-weight: 900;
+        color: #020617;
+        margin: 0;
+    }
+
+    .settings-card-text {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 900;
+        color: #020617;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-section-title span {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .form-label {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        min-height: 48px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 14px;
+        transition: .25s;
+    }
+
+    .form-control:focus {
+        background: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .logo-preview-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+        padding: 18px;
+        min-height: 130px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 12px;
+    }
+
+    .logo-preview-box img {
+        width: 88px;
+        height: 88px;
+        object-fit: cover;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        padding: 6px;
+    }
+
+    .logo-empty {
+        width: 88px;
+        height: 88px;
+        border-radius: 18px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+    }
+
+    .help-text {
+        font-size: 12.5px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .action-bar {
+        margin-top: 26px;
+        padding-top: 24px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .save-btn {
+        border-radius: 15px;
+        padding: 12px 24px;
+        font-weight: 800;
+        border: 0;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        box-shadow: 0 12px 28px rgba(37,99,235,.25);
+    }
+
+    .save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 34px rgba(37,99,235,.32);
+    }
+
+    .cancel-btn {
+        border-radius: 15px;
+        padding: 12px 24px;
+        font-weight: 800;
+        background: #f1f5f9;
+        color: #334155;
+        border: 0;
+    }
+
+    .cancel-btn:hover {
+        background: #e2e8f0;
+        color: #020617;
+    }
+
+    @media(max-width:768px) {
+        .settings-header {
+            padding: 26px;
+            border-radius: 22px;
+        }
+
+        .settings-title {
+            font-size: 26px;
+        }
+
+        .settings-header .text-md-end {
+            text-align: left !important;
+            margin-top: 18px;
+        }
+
+        .settings-card-header {
+            padding: 20px;
+            display: block;
+        }
+
+        .settings-card .card-body {
+            padding: 20px !important;
+        }
+
+        .action-bar {
+            display: grid;
+        }
+
+        .save-btn,
+        .cancel-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="settings-page">
+
+    <!-- HEADER -->
+    <div class="settings-header mb-4">
+
+        <div class="row align-items-center settings-header-content">
+
+            <div class="col-md-8">
+
+                <div class="settings-badge">
+                    <i class="bi bi-gear-fill"></i>
+                    Business Configuration
+                </div>
+
+                <h3 class="settings-title">
+                    Company Settings
+                </h3>
+
+                <p class="settings-subtitle">
+                    Manage your company details, logo, GST number, invoice prefix and billing terms.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <a href="{% url 'dashboard' %}" class="btn back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card settings-card">
+
+        <div class="settings-card-header">
+
+            <div>
+                <h4 class="settings-card-title">
+                    Invoice Business Details
+                </h4>
+
+                <p class="settings-card-text">
+                    These details will be used on invoices and billing documents.
+                </p>
+            </div>
+
+            <span class="badge bg-primary rounded-pill px-3 py-2">
+                Smart Billing Pro
+            </span>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" enctype="multipart/form-data" id="companySettingsForm">
+                {% csrf_token %}
+
+                <!-- BASIC INFO -->
+                <div class="form-section-title">
+                    <span>
+                        <i class="bi bi-building"></i>
+                    </span>
+                    Basic Company Information
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Company Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="company_name"
+                            class="form-control"
+                            value="{{ setting.company_name|default:'' }}"
+                            placeholder="Enter company name"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Phone *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="phone"
+                            class="form-control"
+                            value="{{ setting.phone|default:'' }}"
+                            placeholder="Enter phone number"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Email
+                        </label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            value="{{ setting.email|default:'' }}"
+                            placeholder="Enter email address"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            GST Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="gst_number"
+                            class="form-control"
+                            value="{{ setting.gst_number|default:'' }}"
+                            placeholder="Enter GST number"
+                        >
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- LOGO + INVOICE -->
+                <div class="form-section-title">
+                    <span>
+                        <i class="bi bi-receipt-cutoff"></i>
+                    </span>
+                    Invoice Branding
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Company Logo
+                        </label>
+
+                        <input
+                            type="file"
+                            name="logo"
+                            id="logoInput"
+                            class="form-control"
+                            accept="image/*"
+                        >
+
+                        <div class="help-text">
+                            Upload PNG, JPG or JPEG logo for your invoice.
+                        </div>
+
+                        <div class="logo-preview-box">
+
+                            {% if setting.logo %}
+                                <img
+                                    src="{{ setting.logo.url }}"
+                                    id="logoPreview"
+                                    alt="Company Logo"
+                                >
+                            {% else %}
+                                <div class="logo-empty" id="logoEmpty">
+                                    <i class="bi bi-image"></i>
+                                </div>
+
+                                <img
+                                    src=""
+                                    id="logoPreview"
+                                    alt="Company Logo"
+                                    style="display:none;"
+                                >
+                            {% endif %}
+
+                            <div>
+                                <strong class="d-block">
+                                    Logo Preview
+                                </strong>
+                                <small class="text-muted">
+                                    Your selected company logo will appear here.
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Invoice Prefix *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="invoice_prefix"
+                            class="form-control"
+                            value="{{ setting.invoice_prefix|default:'INV' }}"
+                            placeholder="Example: INV"
+                            required
+                        >
+
+                        <div class="help-text">
+                            Example: INV-001, TECH-001, BILL-001
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- ADDRESS -->
+                <div class="form-section-title">
+                    <span>
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </span>
+                    Address & Terms
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-12">
+                        <label class="form-label">
+                            Address *
+                        </label>
+
+                        <textarea
+                            name="address"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Enter complete company address"
+                            required
+                        >{{ setting.address|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">
+                            Terms & Conditions
+                        </label>
+
+                        <textarea
+                            name="terms_conditions"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Enter invoice terms and conditions"
+                        >{{ setting.terms_conditions|default:'' }}</textarea>
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="action-bar">
+
+                    <button type="submit" class="btn btn-primary save-btn">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Settings
+                    </button>
+
+                    <a href="{% url 'dashboard' %}" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const logoInput = document.getElementById("logoInput");
+    const logoPreview = document.getElementById("logoPreview");
+    const logoEmpty = document.getElementById("logoEmpty");
+
+    if (logoInput) {
+        logoInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    logoPreview.src = e.target.result;
+                    logoPreview.style.display = "block";
+
+                    if (logoEmpty) {
+                        logoEmpty.style.display = "none";
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+
+{% endblock %}

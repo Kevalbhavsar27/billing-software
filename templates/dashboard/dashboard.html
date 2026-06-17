@@ -1,0 +1,992 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Dashboard | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Dashboard
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1e40af;
+    --secondary:#7c3aed;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#f59e0b;
+    --info:#0891b2;
+    --dark:#020617;
+    --light:#f8fafc;
+    --muted:#64748b;
+    --border:#e2e8f0;
+}
+
+body{
+    background:#f3f6fb;
+}
+
+/* MAIN DASHBOARD WRAPPER */
+
+.dashboard-page{
+    position:relative;
+}
+
+.dashboard-bg{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at top left,rgba(37,99,235,.13),transparent 30%),
+        radial-gradient(circle at bottom right,rgba(124,58,237,.12),transparent 35%),
+        linear-gradient(180deg,#f8fafc,#eef2ff);
+    z-index:-1;
+}
+
+/* HERO */
+
+.dashboard-hero{
+    border-radius:28px;
+    padding:34px;
+    background:
+        linear-gradient(135deg,rgba(2,6,23,.92),rgba(30,64,175,.88)),
+        url("https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 22px 60px rgba(15,23,42,.18);
+}
+
+.dashboard-hero::before{
+    content:"";
+    position:absolute;
+    width:320px;
+    height:320px;
+    background:rgba(255,255,255,.08);
+    border-radius:50%;
+    right:-100px;
+    top:-120px;
+}
+
+.dashboard-hero::after{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:rgba(255,255,255,.06);
+    border-radius:50%;
+    left:-80px;
+    bottom:-90px;
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+}
+
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:16px;
+}
+
+.hero-title{
+    font-size:36px;
+    font-weight:900;
+    letter-spacing:-1px;
+    margin-bottom:10px;
+}
+
+.hero-text{
+    color:rgba(255,255,255,.82);
+    font-size:15px;
+    max-width:680px;
+    line-height:1.7;
+}
+
+.branch-pill{
+    background:#fff;
+    color:#020617;
+    padding:12px 18px;
+    border-radius:999px;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    box-shadow:0 10px 25px rgba(0,0,0,.12);
+}
+
+/* BRANCH SWITCH */
+
+.branch-card{
+    border:none;
+    border-radius:22px;
+    background:#fff;
+    box-shadow:0 12px 35px rgba(15,23,42,.08);
+}
+
+.branch-card .form-select{
+    border-radius:14px;
+    min-height:48px;
+    border:1px solid var(--border);
+}
+
+/* STATS */
+
+.stat-card{
+    border:none!important;
+    border-radius:24px!important;
+    background:#fff;
+    overflow:hidden;
+    position:relative;
+    transition:.30s ease;
+    box-shadow:0 12px 35px rgba(15,23,42,.08)!important;
+}
+
+.stat-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 45px rgba(15,23,42,.14)!important;
+}
+
+.stat-card::after{
+    content:"";
+    position:absolute;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    right:-45px;
+    top:-45px;
+    opacity:.12;
+}
+
+.stat-blue::after{background:#2563eb;}
+.stat-green::after{background:#16a34a;}
+.stat-purple::after{background:#7c3aed;}
+.stat-orange::after{background:#f97316;}
+.stat-red::after{background:#dc2626;}
+.stat-teal::after{background:#0f766e;}
+.stat-pink::after{background:#db2777;}
+.stat-dark::after{background:#020617;}
+
+.stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:24px;
+}
+
+.icon-blue{background:linear-gradient(135deg,#2563eb,#60a5fa);}
+.icon-green{background:linear-gradient(135deg,#16a34a,#4ade80);}
+.icon-purple{background:linear-gradient(135deg,#7c3aed,#a78bfa);}
+.icon-orange{background:linear-gradient(135deg,#f97316,#fb923c);}
+.icon-red{background:linear-gradient(135deg,#dc2626,#f87171);}
+.icon-teal{background:linear-gradient(135deg,#0f766e,#2dd4bf);}
+.icon-pink{background:linear-gradient(135deg,#db2777,#f472b6);}
+.icon-dark{background:linear-gradient(135deg,#020617,#334155);}
+
+.stat-title{
+    color:var(--muted);
+    font-size:13px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+}
+
+.stat-number{
+    font-size:30px;
+    font-weight:900;
+    color:#020617;
+    margin-top:8px;
+    letter-spacing:-.8px;
+}
+
+/* COMMON CARDS */
+
+.panel-card{
+    border:none!important;
+    border-radius:24px!important;
+    background:#fff;
+    box-shadow:0 12px 35px rgba(15,23,42,.08)!important;
+    overflow:hidden;
+}
+
+.panel-card .card-body{
+    padding:24px;
+}
+
+.section-title{
+    font-size:20px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:5px;
+}
+
+.section-subtitle{
+    color:var(--muted);
+    font-size:14px;
+}
+
+/* STATUS */
+
+.status-box{
+    padding:15px 16px;
+    border-radius:16px;
+    font-weight:800;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+}
+
+.status-paid{
+    background:rgba(22,163,74,.12);
+    color:#15803d;
+}
+
+.status-partial{
+    background:rgba(245,158,11,.13);
+    color:#b45309;
+}
+
+.status-unpaid{
+    background:rgba(220,38,38,.12);
+    color:#b91c1c;
+}
+
+/* QUICK BUTTONS */
+
+.quick-btn{
+    border-radius:16px;
+    padding:14px;
+    font-weight:800;
+    border:none;
+    transition:.25s ease;
+}
+
+.quick-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* TABLE */
+
+.table-modern{
+    border-collapse:separate;
+    border-spacing:0 10px;
+}
+
+.table-modern thead th{
+    border:none;
+    color:#64748b;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-weight:900;
+}
+
+.table-modern tbody tr{
+    background:#f8fafc;
+    transition:.25s;
+}
+
+.table-modern tbody tr:hover{
+    background:#eef2ff;
+}
+
+.table-modern tbody td{
+    border:none;
+    padding:15px;
+    vertical-align:middle;
+    font-size:14px;
+}
+
+.table-modern tbody tr td:first-child{
+    border-radius:14px 0 0 14px;
+}
+
+.table-modern tbody tr td:last-child{
+    border-radius:0 14px 14px 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .dashboard-hero{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .hero-title{
+        font-size:27px;
+    }
+
+    .hero-text{
+        font-size:14px;
+    }
+
+    .branch-pill{
+        width:100%;
+        justify-content:center;
+    }
+
+    .stat-number{
+        font-size:25px;
+    }
+
+    .stat-icon{
+        width:48px;
+        height:48px;
+        font-size:21px;
+    }
+
+    .panel-card .card-body{
+        padding:20px;
+    }
+
+    .section-title{
+        font-size:18px;
+    }
+
+    .table-modern tbody td{
+        font-size:13px;
+        padding:12px;
+    }
+}
+
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+<div class="dashboard-bg"></div>
+
+<!-- HERO -->
+<div class="dashboard-hero mb-4">
+
+    <div class="row align-items-center hero-content">
+
+        <div class="col-lg-8">
+
+            <div class="hero-badge">
+                <i class="bi bi-stars"></i>
+                Smart Billing Dashboard
+            </div>
+
+            <div class="hero-title">
+                Welcome Back 👋
+            </div>
+
+            <p class="hero-text mb-0">
+                Manage invoices, customers, products, reports and payments with your professional smart billing dashboard.
+            </p>
+
+        </div>
+
+        <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+
+            {% if branch %}
+                <span class="branch-pill">
+                    <i class="bi bi-building"></i>
+                    {{ branch.name }}
+                </span>
+            {% else %}
+                <span class="branch-pill">
+                    <i class="bi bi-diagram-3"></i>
+                    All Branches
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SWITCH BRANCH -->
+{% if request.user.is_superuser %}
+
+<div class="card branch-card mb-4">
+    <div class="card-body">
+
+        <form method="POST" action="{% url 'switch_branch' %}" class="row g-3 align-items-end">
+
+            {% csrf_token %}
+
+            <div class="col-md-4">
+
+                <label class="form-label fw-bold">
+                    Switch Branch
+                </label>
+
+                <select name="branch_id" class="form-select form-select-lg">
+
+                    <option value="all">All Branches</option>
+
+                    {% for b in branches %}
+                    <option value="{{ b.id }}" {% if branch and branch.id == b.id %}selected{% endif %}>
+                        {{ b.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <button class="btn btn-primary btn-lg w-100 rounded-4">
+                    Switch
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endif %}
+
+<!-- CARDS -->
+<div class="row g-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-blue">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Total Sales</div>
+                    <div class="stat-number">₹{{ total_sales }}</div>
+                </div>
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-green">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Today Sales</div>
+                    <div class="stat-number">₹{{ today_sales }}</div>
+                </div>
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-purple">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Total Customers</div>
+                    <div class="stat-number">{{ total_customers }}</div>
+                </div>
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+        <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-orange">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Products</div>
+                    <div class="stat-number">{{ total_products }}</div>
+                </div>
+
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-red">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Due Amount</div>
+                    <div class="stat-number text-danger">
+                        ₹{{ due_amount }}
+                    </div>
+                </div>
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-teal">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Paid Amount</div>
+                    <div class="stat-number text-success">
+                        ₹{{ total_paid }}
+                    </div>
+                </div>
+
+                <div class="stat-icon icon-teal">
+                    <i class="bi bi-credit-card-2-front"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-pink">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Invoices</div>
+                    <div class="stat-number">{{ total_invoices }}</div>
+                </div>
+
+                <div class="stat-icon icon-pink">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stat-card stat-dark">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="stat-title">Low Stock</div>
+                    <div class="stat-number">{{ low_stock_products }}</div>
+                </div>
+
+                <div class="stat-icon icon-dark">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SECOND SECTION -->
+<div class="row mt-4 g-4">
+
+    <!-- STATUS -->
+    <div class="col-lg-4">
+
+        <div class="card panel-card h-100">
+            <div class="card-body">
+
+                <div class="section-title">
+                    Invoice Status
+                </div>
+
+                <p class="section-subtitle">
+                    Billing payment overview
+                </p>
+
+                <div class="mt-4">
+
+                    <div class="status-box status-paid">
+                        <span>
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Paid Invoices
+                        </span>
+                        <span>{{ paid_invoices }}</span>
+                    </div>
+
+                    <div class="status-box status-partial">
+                        <span>
+                            <i class="bi bi-clock-history me-2"></i>
+                            Partial Invoices
+                        </span>
+                        <span>{{ partial_invoices }}</span>
+                    </div>
+
+                    <div class="status-box status-unpaid">
+                        <span>
+                            <i class="bi bi-x-circle-fill me-2"></i>
+                            Unpaid Invoices
+                        </span>
+                        <span>{{ unpaid_invoices }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="col-lg-4">
+
+        <div class="card panel-card h-100">
+
+            <div class="card-body">
+
+                <div class="section-title">
+                    Quick Actions
+                </div>
+
+                <p class="section-subtitle">
+                    Fast business management shortcuts
+                </p>
+
+                <div class="d-grid gap-3 mt-4">
+
+                    <a href="{% url 'product_add' %}"
+                       class="btn btn-primary quick-btn">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Product
+                    </a>
+
+                    <a href="{% url 'customer_add' %}"
+                       class="btn btn-success quick-btn">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Add Customer
+                    </a>
+
+                    <a href="{% url 'invoice_create' %}"
+                       class="btn btn-warning quick-btn text-white">
+                        <i class="bi bi-receipt me-2"></i>
+                        Create Invoice
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="col-lg-4">
+
+        <div class="card panel-card h-100">
+
+            <div class="card-body">
+
+                <div class="section-title">
+                    Business Summary
+                </div>
+
+                <p class="section-subtitle">
+                    Overall business performance
+                </p>
+
+                <table class="table mt-4 mb-0">
+
+                    <tr>
+                        <td>Total Sales</td>
+                        <td class="text-end fw-bold">
+                            ₹{{ total_sales }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Total Paid</td>
+                        <td class="text-end fw-bold text-success">
+                            ₹{{ total_paid }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Due Amount</td>
+                        <td class="text-end fw-bold text-danger">
+                            ₹{{ due_amount }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Total Customers</td>
+                        <td class="text-end fw-bold">
+                            {{ total_customers }}
+                        </td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TABLES -->
+<div class="row mt-4 g-4">
+
+    <!-- RECENT INVOICES -->
+    <div class="col-lg-6">
+
+        <div class="card panel-card">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <div>
+                        <div class="section-title">
+                            Recent Invoices
+                        </div>
+
+                        <p class="section-subtitle mb-0">
+                            Latest customer invoices
+                        </p>
+                    </div>
+
+                    <a href="{% url 'invoice_list' %}"
+                       class="btn btn-sm btn-primary rounded-pill px-3">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-modern">
+
+                        <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for invoice in recent_invoices %}
+
+                            <tr>
+
+                                <td>
+                                    <a href="{% url 'invoice_detail' invoice.id %}"
+                                       class="fw-bold text-decoration-none">
+                                        {{ invoice.invoice_number }}
+                                    </a>
+                                </td>
+
+                                <td>
+                                    {{ invoice.customer.name }}
+                                </td>
+
+                                <td class="fw-bold">
+                                    ₹{{ invoice.grand_total }}
+                                </td>
+
+                                <td>
+
+                                    {% if invoice.payment_status == 'Paid' %}
+                                        <span class="badge bg-success rounded-pill px-3">
+                                            Paid
+                                        </span>
+
+                                    {% elif invoice.payment_status == 'Partial' %}
+                                        <span class="badge bg-warning rounded-pill px-3">
+                                            Partial
+                                        </span>
+
+                                    {% else %}
+                                        <span class="badge bg-danger rounded-pill px-3">
+                                            Unpaid
+                                        </span>
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    No invoices found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RECENT PAYMENTS -->
+    <div class="col-lg-6">
+
+        <div class="card panel-card">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <div>
+                        <div class="section-title">
+                            Recent Payments
+                        </div>
+
+                        <p class="section-subtitle mb-0">
+                            Latest payment records
+                        </p>
+                    </div>
+
+                    <a href="{% url 'payment_list' %}"
+                       class="btn btn-sm btn-primary rounded-pill px-3">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-modern">
+
+                        <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for payment in recent_payments %}
+
+                            <tr>
+
+                                <td>
+                                    {{ payment.invoice.invoice_number }}
+                                </td>
+
+                                <td>
+                                    {{ payment.invoice.customer.name }}
+                                </td>
+
+                                <td class="fw-bold text-success">
+                                    ₹{{ payment.amount }}
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-dark rounded-pill px-3">
+                                        {{ payment.payment_method }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    No payments found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,823 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Invoice Detail | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Invoice Detail
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.invoice-detail-page{
+    position:relative;
+}
+
+.invoice-detail-header{
+    background:
+        linear-gradient(135deg,rgba(15,23,42,.94),rgba(37,99,235,.90)),
+        url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    border-radius:28px;
+    padding:32px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(15,23,42,.22);
+}
+
+.invoice-detail-header::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(255,255,255,.10);
+    right:-100px;
+    top:-100px;
+}
+
+.invoice-detail-header-content{
+    position:relative;
+    z-index:2;
+}
+
+.header-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.header-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.header-subtitle{
+    color:rgba(255,255,255,.86);
+    font-size:15px;
+    margin-bottom:0;
+}
+
+.header-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+}
+
+.header-actions .btn{
+    border-radius:14px;
+    padding:10px 15px;
+    font-weight:800;
+    box-shadow:0 10px 22px rgba(0,0,0,.15);
+}
+
+.invoice-paper{
+    border:none;
+    border-radius:28px;
+    background:#fff;
+    box-shadow:0 20px 55px rgba(15,23,42,.12);
+    overflow:hidden;
+}
+
+.invoice-paper-inner{
+    padding:42px;
+}
+
+.invoice-top{
+    border-bottom:1px solid #e2e8f0;
+    padding-bottom:28px;
+    margin-bottom:28px;
+}
+
+.company-logo{
+    max-height:78px;
+    max-width:180px;
+    object-fit:contain;
+    margin-bottom:12px;
+}
+
+.company-name{
+    font-size:28px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:10px;
+}
+
+.company-info{
+    color:#475569;
+    font-size:14px;
+    line-height:1.7;
+}
+
+.invoice-title-box{
+    text-align:right;
+}
+
+.invoice-title{
+    font-size:38px;
+    font-weight:900;
+    color:#020617;
+    letter-spacing:1px;
+    margin-bottom:10px;
+}
+
+.invoice-meta{
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border-radius:999px;
+    padding:9px 15px;
+    font-weight:900;
+    font-size:13px;
+    margin-top:10px;
+}
+
+.status-paid{
+    background:rgba(22,163,74,.12);
+    color:#15803d;
+}
+
+.status-partial{
+    background:rgba(245,158,11,.15);
+    color:#92400e;
+}
+
+.status-unpaid{
+    background:rgba(220,38,38,.12);
+    color:#b91c1c;
+}
+
+.info-card{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:22px;
+    padding:22px;
+    height:100%;
+}
+
+.info-title{
+    font-size:16px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.info-title i{
+    color:#2563eb;
+}
+
+.info-text{
+    color:#475569;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.summary-line{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    padding:8px 0;
+    border-bottom:1px dashed #cbd5e1;
+}
+
+.summary-line:last-child{
+    border-bottom:0;
+}
+
+.summary-line span:first-child{
+    color:#64748b;
+}
+
+.summary-line span:last-child{
+    font-weight:900;
+    color:#020617;
+}
+
+.invoice-table{
+    border-collapse:separate;
+    border-spacing:0 10px;
+    margin-bottom:0;
+}
+
+.invoice-table thead th{
+    border:none;
+    background:#f1f5f9;
+    color:#475569;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-weight:900;
+    padding:14px;
+    white-space:nowrap;
+}
+
+.invoice-table thead th:first-child{
+    border-radius:14px 0 0 14px;
+}
+
+.invoice-table thead th:last-child{
+    border-radius:0 14px 14px 0;
+}
+
+.invoice-table tbody tr{
+    background:#f8fafc;
+    transition:.25s;
+}
+
+.invoice-table tbody tr:hover{
+    background:#eef2ff;
+}
+
+.invoice-table tbody td{
+    border:none;
+    padding:15px;
+    vertical-align:middle;
+    font-size:14px;
+}
+
+.invoice-table tbody tr td:first-child{
+    border-radius:14px 0 0 14px;
+}
+
+.invoice-table tbody tr td:last-child{
+    border-radius:0 14px 14px 0;
+}
+
+.product-name{
+    font-weight:900;
+    color:#020617;
+}
+
+.amount-box{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:22px;
+    padding:18px;
+}
+
+.amount-table{
+    margin-bottom:0;
+}
+
+.amount-table td,
+.amount-table th{
+    padding:12px 8px;
+    border-bottom:1px solid #e2e8f0;
+}
+
+.amount-table tr:last-child td,
+.amount-table tr:last-child th{
+    border-bottom:0;
+}
+
+.grand-total-row{
+    background:#ecfdf5;
+    color:#15803d;
+    font-size:18px;
+}
+
+.grand-total-row th{
+    padding:15px 10px!important;
+}
+
+.notes-box,
+.terms-box{
+    background:#f8fafc;
+    border-left:5px solid #2563eb;
+    border-radius:18px;
+    padding:18px;
+    color:#475569;
+}
+
+.payment-history-box{
+    margin-top:28px;
+}
+
+.payment-title{
+    font-size:18px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:15px;
+}
+
+.signature-box{
+    text-align:right;
+    margin-top:45px;
+}
+
+.signature-line{
+    width:220px;
+    margin-left:auto;
+    border-top:2px solid #020617;
+    margin-top:50px;
+    padding-top:8px;
+    font-weight:800;
+    color:#020617;
+}
+
+.print-footer{
+    text-align:center;
+    color:#64748b;
+    font-size:13px;
+    margin-top:35px;
+    padding-top:18px;
+    border-top:1px solid #e2e8f0;
+}
+
+@media(max-width:768px){
+    .invoice-detail-header{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .header-title{
+        font-size:26px;
+    }
+
+    .invoice-detail-header .text-md-end{
+        text-align:left!important;
+        margin-top:18px;
+    }
+
+    .header-actions{
+        justify-content:flex-start;
+    }
+
+    .header-actions .btn{
+        width:100%;
+    }
+
+    .invoice-paper-inner{
+        padding:22px;
+    }
+
+    .invoice-title-box{
+        text-align:left;
+        margin-top:24px;
+    }
+
+    .invoice-title{
+        font-size:30px;
+    }
+
+    .invoice-table tbody td,
+    .invoice-table thead th{
+        font-size:13px;
+        padding:12px;
+        min-width:120px;
+    }
+}
+
+@media print {
+    .sidebar,
+    .top-navbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    .content-area {
+        padding: 0 !important;
+    }
+
+    body{
+        background:#fff!important;
+    }
+
+    .invoice-paper {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius:0!important;
+    }
+
+    .invoice-paper-inner{
+        padding:20px!important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .invoice-table tbody tr,
+    .invoice-table thead th{
+        background:#fff!important;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="invoice-detail-page">
+
+    <!-- HEADER ACTIONS -->
+    <div class="invoice-detail-header mb-4 no-print">
+
+        <div class="row align-items-center invoice-detail-header-content">
+
+            <div class="col-md-7">
+
+                <div class="header-badge">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    Invoice Detail
+                </div>
+
+                <h3 class="header-title">
+                    Invoice Detail
+                </h3>
+
+                <p class="header-subtitle">
+                    Invoice number: {{ invoice.invoice_number }}
+                </p>
+
+            </div>
+
+            <div class="col-md-5 text-md-end">
+
+                <div class="header-actions">
+
+                    {% if invoice.due_amount > 0 %}
+                    <a href="{% url 'payment_add_invoice' invoice.id %}" class="btn btn-success">
+                        <i class="bi bi-cash-coin me-1"></i>
+                        Add Payment
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-danger">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Download PDF
+                    </a>
+
+                    <button onclick="window.print()" class="btn btn-dark">
+                        <i class="bi bi-printer me-1"></i>
+                        Print
+                    </button>
+
+                    <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INVOICE PAPER -->
+    <div class="card invoice-paper" id="printArea">
+        <div class="invoice-paper-inner">
+
+            <!-- COMPANY + INVOICE -->
+            <div class="row invoice-top">
+
+                <div class="col-md-6">
+
+                    {% if company %}
+
+                        {% if company.logo %}
+                            <img src="{{ company.logo.url }}" class="company-logo">
+                        {% endif %}
+
+                        <h2 class="company-name">
+                            {{ company.company_name }}
+                        </h2>
+
+                        <div class="company-info">
+                            <div>{{ company.address }}</div>
+                            <div>Phone: {{ company.phone }}</div>
+                            <div>Email: {{ company.email }}</div>
+
+                            {% if company.gst_number %}
+                                <div>GST No: {{ company.gst_number }}</div>
+                            {% endif %}
+                        </div>
+
+                    {% else %}
+
+                        <h2 class="company-name">
+                            Smart Billing Pro
+                        </h2>
+
+                        <div class="company-info">
+                            <div>Your Company Address</div>
+                            <div>Phone: +91 99999 99999</div>
+                            <div>Email: info@example.com</div>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="col-md-6 invoice-title-box">
+
+                    <h3 class="invoice-title">
+                        INVOICE
+                    </h3>
+
+                    <div class="invoice-meta">
+                        <div>
+                            <strong>Invoice No:</strong>
+                            {{ invoice.invoice_number }}
+                        </div>
+
+                        <div>
+                            <strong>Date:</strong>
+                            {{ invoice.invoice_date|date:"d M Y" }}
+                        </div>
+                    </div>
+
+                    {% if invoice.payment_status == 'Paid' %}
+                        <span class="status-badge status-paid">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Paid
+                        </span>
+                    {% elif invoice.payment_status == 'Partial' %}
+                        <span class="status-badge status-partial">
+                            <i class="bi bi-clock-history"></i>
+                            Partial
+                        </span>
+                    {% else %}
+                        <span class="status-badge status-unpaid">
+                            <i class="bi bi-x-circle-fill"></i>
+                            Unpaid
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- BILLING INFO -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-6">
+
+                    <div class="info-card">
+
+                        <h5 class="info-title">
+                            <i class="bi bi-person-badge-fill"></i>
+                            Bill To
+                        </h5>
+
+                        <div class="info-text">
+                            <strong>{{ invoice.customer.name }}</strong><br>
+                            {{ invoice.customer.phone }}<br>
+                            {{ invoice.customer.email|default:"" }}<br>
+                            {{ invoice.customer.address|default:"" }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-card">
+
+                        <h5 class="info-title">
+                            <i class="bi bi-wallet2"></i>
+                            Payment Summary
+                        </h5>
+
+                        <div class="summary-line">
+                            <span>Grand Total</span>
+                            <span>₹{{ invoice.grand_total }}</span>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Paid</span>
+                            <span class="text-success">₹{{ invoice.paid_amount }}</span>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Due</span>
+                            <span class="text-danger">₹{{ invoice.due_amount }}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ITEMS TABLE -->
+            <div class="table-responsive mb-4">
+                <table class="table invoice-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>GST %</th>
+                            <th>GST Amount</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in invoice.items.all %}
+                        <tr>
+                            <td class="fw-bold text-muted">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                <div class="product-name">
+                                    {{ item.product.name }}
+                                </div>
+                            </td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td>₹{{ item.price }}</td>
+
+                            <td>{{ item.gst_percentage }}%</td>
+
+                            <td>₹{{ item.gst_amount }}</td>
+
+                            <td class="fw-bold">
+                                ₹{{ item.total }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- NOTES + TOTAL -->
+            <div class="row g-4 mt-2">
+
+                <div class="col-md-6">
+
+                    <div class="notes-box">
+                        <strong>Notes:</strong>
+                        <div class="mt-2">
+                            {{ invoice.notes|default:"Thank you for your business." }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="amount-box">
+
+                        <table class="table amount-table">
+
+                            <tr>
+                                <td>Subtotal</td>
+                                <td class="text-end">₹{{ invoice.subtotal }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>GST Amount</td>
+                                <td class="text-end">₹{{ invoice.gst_amount }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Discount</td>
+                                <td class="text-end">₹{{ invoice.discount }}</td>
+                            </tr>
+
+                            <tr class="grand-total-row">
+                                <th>Grand Total</th>
+                                <th class="text-end">₹{{ invoice.grand_total }}</th>
+                            </tr>
+
+                            <tr>
+                                <td>Paid Amount</td>
+                                <td class="text-end text-success fw-bold">₹{{ invoice.paid_amount }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Due Amount</td>
+                                <td class="text-end text-danger fw-bold">₹{{ invoice.due_amount }}</td>
+                            </tr>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PAYMENT HISTORY -->
+            {% if invoice.payments.all %}
+            <div class="payment-history-box">
+
+                <h5 class="payment-title">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Payment History
+                </h5>
+
+                <div class="table-responsive">
+                    <table class="table invoice-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Date</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in invoice.payments.all %}
+                            <tr>
+                                <td class="fw-bold text-muted">
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td class="fw-bold text-success">
+                                    ₹{{ payment.amount }}
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-dark rounded-pill px-3">
+                                        {{ payment.payment_method }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ payment.payment_date|date:"d M Y h:i A" }}
+                                </td>
+
+                                <td>
+                                    {{ payment.note|default:"-" }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+            {% endif %}
+
+            <!-- TERMS -->
+            {% if company and company.terms_conditions %}
+            <div class="terms-box mt-4">
+                <h6 class="fw-bold text-dark">
+                    Terms & Conditions
+                </h6>
+
+                <p class="mb-0">
+                    {{ company.terms_conditions }}
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- SIGNATURE -->
+            <div class="signature-box">
+                <div class="signature-line">
+                    Authorized Signature
+                </div>
+            </div>
+
+            <div class="print-footer">
+                This invoice was generated by Smart Billing Pro.
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

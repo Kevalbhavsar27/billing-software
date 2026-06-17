@@ -1,0 +1,581 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Low Stock | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Low Stock
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .low-stock-page {
+        position: relative;
+    }
+
+    .low-stock-header {
+        background:
+            linear-gradient(135deg, rgba(220,38,38,.94), rgba(249,115,22,.92)),
+            url("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1600&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        padding: 32px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(220,38,38,.22);
+    }
+
+    .low-stock-header::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.12);
+        right: -90px;
+        top: -90px;
+    }
+
+    .low-stock-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .header-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.22);
+        padding: 8px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .header-title {
+        font-size: 32px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .header-subtitle {
+        color: rgba(255,255,255,.86);
+        margin-bottom: 0;
+        font-size: 15px;
+    }
+
+    .back-btn {
+        border-radius: 14px;
+        padding: 11px 18px;
+        font-weight: 800;
+        border: 0;
+        background: rgba(255,255,255,.18);
+        color: #fff;
+        backdrop-filter: blur(10px);
+    }
+
+    .back-btn:hover {
+        background: #fff;
+        color: #dc2626;
+    }
+
+    .summary-row {
+        margin-top: -22px;
+        position: relative;
+        z-index: 3;
+    }
+
+    .summary-card {
+        border: none;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 14px 35px rgba(15,23,42,.10);
+        padding: 22px;
+        height: 100%;
+    }
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 23px;
+        background: linear-gradient(135deg, #dc2626, #fb923c);
+    }
+
+    .summary-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .summary-number {
+        font-size: 28px;
+        font-weight: 900;
+        color: #020617;
+        margin-top: 4px;
+    }
+
+    .stock-card {
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 18px 45px rgba(15,23,42,.10);
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .stock-card-header {
+        padding: 24px 28px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .stock-card-title {
+        font-size: 21px;
+        font-weight: 900;
+        color: #020617;
+        margin: 0;
+    }
+
+    .stock-card-text {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .search-box {
+        position: relative;
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+
+    .search-box input {
+        height: 46px;
+        border-radius: 15px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        padding-left: 42px;
+        font-size: 14px;
+        width: 100%;
+        outline: none;
+        transition: .25s;
+    }
+
+    .search-box input:focus {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 4px rgba(220,38,38,.10);
+    }
+
+    .stock-table {
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        margin-bottom: 0;
+    }
+
+    .stock-table thead th {
+        border: none;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        font-weight: 900;
+        padding: 10px 16px;
+    }
+
+    .stock-table tbody tr {
+        background: #f8fafc;
+        box-shadow: 0 6px 16px rgba(15,23,42,.04);
+        transition: .25s;
+    }
+
+    .stock-table tbody tr:hover {
+        background: #fff7ed;
+        transform: scale(1.005);
+    }
+
+    .stock-table tbody td {
+        border: none;
+        padding: 16px;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .stock-table tbody tr td:first-child {
+        border-radius: 16px 0 0 16px;
+    }
+
+    .stock-table tbody tr td:last-child {
+        border-radius: 0 16px 16px 0;
+    }
+
+    .product-name {
+        font-weight: 900;
+        color: #020617;
+    }
+
+    .product-sku {
+        font-size: 12.5px;
+        color: #64748b;
+    }
+
+    .stock-danger-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(220,38,38,.12);
+        color: #b91c1c;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 900;
+    }
+
+    .minimum-badge {
+        display: inline-flex;
+        align-items: center;
+        background: #eef2ff;
+        color: #3730a3;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 800;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(245,158,11,.15);
+        color: #92400e;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 900;
+    }
+
+    .empty-box {
+        padding: 55px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .empty-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 24px;
+        margin: 0 auto 18px;
+        background: #ecfdf5;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+    }
+
+    @media(max-width:768px) {
+        .low-stock-header {
+            padding: 26px;
+            border-radius: 22px;
+        }
+
+        .header-title {
+            font-size: 26px;
+        }
+
+        .low-stock-header .text-md-end {
+            text-align: left !important;
+            margin-top: 18px;
+        }
+
+        .stock-card-header {
+            padding: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .summary-row {
+            margin-top: 18px;
+        }
+
+        .summary-number {
+            font-size: 24px;
+        }
+
+        .stock-table tbody td {
+            padding: 13px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="low-stock-page">
+
+    <!-- HEADER -->
+    <div class="low-stock-header mb-4">
+
+        <div class="row align-items-center low-stock-header-content">
+
+            <div class="col-md-8">
+
+                <div class="header-badge">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Inventory Alert
+                </div>
+
+                <h3 class="header-title">
+                    Low Stock Products
+                </h3>
+
+                <p class="header-subtitle">
+                    Track products that are below minimum stock level and need restocking.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <a href="{% url 'stock_history' %}" class="btn back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="row g-4 summary-row mb-4">
+
+        <div class="col-md-4">
+
+            <div class="summary-card d-flex align-items-center justify-content-between">
+
+                <div>
+                    <div class="summary-label">
+                        Low Stock Items
+                    </div>
+
+                    <div class="summary-number" id="lowStockCount">
+                        {{ products|length }}
+                    </div>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="summary-card d-flex align-items-center justify-content-between">
+
+                <div>
+                    <div class="summary-label">
+                        Alert Status
+                    </div>
+
+                    <div class="summary-number text-danger">
+                        Active
+                    </div>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="summary-card d-flex align-items-center justify-content-between">
+
+                <div>
+                    <div class="summary-label">
+                        Action Needed
+                    </div>
+
+                    <div class="summary-number text-warning">
+                        Restock
+                    </div>
+                </div>
+
+                <div class="summary-icon">
+                    <i class="bi bi-cart-plus-fill"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card stock-card">
+
+        <div class="stock-card-header">
+
+            <div>
+                <h4 class="stock-card-title">
+                    Stock Alert List
+                </h4>
+
+                <p class="stock-card-text">
+                    Products with current stock lower than minimum stock.
+                </p>
+            </div>
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="stockSearch" placeholder="Search product, SKU, category...">
+            </div>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="table-responsive">
+                <table class="table stock-table align-middle" id="stockTable">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Minimum Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td class="fw-bold text-muted">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                <div class="product-name">
+                                    {{ product.name }}
+                                </div>
+                                <div class="product-sku">
+                                    SKU: {{ product.sku }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ product.sku }}
+                            </td>
+
+                            <td>
+                                {{ product.category|default:"-" }}
+                            </td>
+
+                            <td>
+                                <span class="stock-danger-badge">
+                                    <i class="bi bi-arrow-down-circle-fill"></i>
+                                    {{ product.stock }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="minimum-badge">
+                                    {{ product.minimum_stock }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status-badge">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    Low Stock
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-box">
+                                    <div class="empty-icon">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </div>
+
+                                    <h5 class="fw-bold text-dark">
+                                        No low stock products
+                                    </h5>
+
+                                    <p class="mb-0">
+                                        All products are above minimum stock level.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("stockSearch");
+    const tableRows = document.querySelectorAll("#stockTable tbody tr");
+
+    if (searchInput) {
+        searchInput.addEventListener("keyup", function () {
+            const value = this.value.toLowerCase();
+
+            tableRows.forEach(function (row) {
+                const text = row.innerText.toLowerCase();
+
+                if (text.includes(value)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    }
+</script>
+
+{% endblock %}

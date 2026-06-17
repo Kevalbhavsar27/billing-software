@@ -1,0 +1,733 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if customer %}Edit Customer{% else %}Add Customer{% endif %} | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+{% if customer %}Edit Customer{% else %}Add Customer{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.customer-form-page{
+    position:relative;
+}
+
+.customer-header{
+    background:
+        linear-gradient(135deg,rgba(37,99,235,.94),rgba(124,58,237,.90)),
+        url("https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    border-radius:28px;
+    padding:32px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(37,99,235,.24);
+}
+
+.customer-header::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    right:-100px;
+    top:-100px;
+}
+
+.customer-header-content{
+    position:relative;
+    z-index:2;
+}
+
+.header-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.header-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.header-subtitle{
+    color:rgba(255,255,255,.86);
+    font-size:15px;
+    margin-bottom:0;
+}
+
+.back-btn{
+    border-radius:15px;
+    padding:12px 18px;
+    font-weight:900;
+    border:0;
+    background:#fff;
+    color:#2563eb;
+    box-shadow:0 12px 28px rgba(0,0,0,.18);
+}
+
+.back-btn:hover{
+    background:#eff6ff;
+    color:#1d4ed8;
+    transform:translateY(-2px);
+}
+
+.customer-card{
+    border:none;
+    border-radius:28px;
+    background:#fff;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    overflow:hidden;
+}
+
+.customer-card-header{
+    padding:24px 28px;
+    background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.customer-card-title{
+    font-size:21px;
+    font-weight:900;
+    color:#020617;
+    margin:0;
+}
+
+.customer-card-text{
+    color:#64748b;
+    font-size:14px;
+    margin:4px 0 0;
+}
+
+.mode-badge{
+    border-radius:999px;
+    padding:9px 14px;
+    font-weight:900;
+    font-size:13px;
+}
+
+.form-section-title{
+    font-size:16px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.form-section-title span{
+    width:36px;
+    height:36px;
+    border-radius:13px;
+    background:#eff6ff;
+    color:#2563eb;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.form-label{
+    font-size:13.5px;
+    font-weight:800;
+    color:#334155;
+    margin-bottom:8px;
+}
+
+.form-control{
+    min-height:50px;
+    border-radius:15px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    font-size:14px;
+    transition:.25s;
+}
+
+.form-control:focus{
+    background:#fff;
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+
+textarea.form-control{
+    min-height:125px;
+    resize:vertical;
+}
+
+.input-icon-wrap{
+    position:relative;
+}
+
+.input-icon-wrap i{
+    position:absolute;
+    top:50%;
+    left:15px;
+    transform:translateY(-50%);
+    color:#64748b;
+    z-index:2;
+}
+
+.input-icon-wrap .form-control{
+    padding-left:42px;
+}
+
+.preview-panel{
+    background:linear-gradient(135deg,#f8fafc,#eef2ff);
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+    padding:22px;
+    height:100%;
+}
+
+.preview-avatar{
+    width:66px;
+    height:66px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    margin-bottom:16px;
+}
+
+.preview-title{
+    font-size:20px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:4px;
+}
+
+.preview-subtitle{
+    color:#64748b;
+    font-size:14px;
+    margin-bottom:18px;
+}
+
+.preview-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px dashed #cbd5e1;
+}
+
+.preview-row:last-child{
+    border-bottom:0;
+}
+
+.preview-label{
+    color:#64748b;
+    font-weight:800;
+    font-size:13px;
+}
+
+.preview-value{
+    color:#020617;
+    font-weight:900;
+    text-align:right;
+}
+
+.status-box{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    padding:18px;
+}
+
+.form-check-input{
+    width:20px;
+    height:20px;
+}
+
+.form-check-label{
+    font-weight:800;
+    color:#334155;
+    margin-left:8px;
+}
+
+.help-text{
+    font-size:12.5px;
+    color:#64748b;
+    margin-top:6px;
+}
+
+.action-bar{
+    margin-top:26px;
+    padding-top:24px;
+    border-top:1px solid #e2e8f0;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.save-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    border:0;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff;
+    box-shadow:0 12px 28px rgba(37,99,235,.24);
+}
+
+.save-btn:hover{
+    transform:translateY(-2px);
+    color:#fff;
+}
+
+.cancel-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    background:#f1f5f9;
+    color:#334155;
+    border:0;
+}
+
+.cancel-btn:hover{
+    background:#e2e8f0;
+    color:#020617;
+}
+
+@media(max-width:768px){
+    .customer-header{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .header-title{
+        font-size:26px;
+    }
+
+    .customer-header .text-md-end{
+        text-align:left!important;
+        margin-top:18px;
+    }
+
+    .back-btn{
+        width:100%;
+    }
+
+    .customer-card-header{
+        padding:20px;
+    }
+
+    .customer-card .card-body{
+        padding:20px!important;
+    }
+
+    .action-bar{
+        display:grid;
+    }
+
+    .save-btn,
+    .cancel-btn{
+        width:100%;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="customer-form-page">
+
+    <!-- HEADER -->
+    <div class="customer-header mb-4">
+
+        <div class="row align-items-center customer-header-content">
+
+            <div class="col-md-8">
+
+                <div class="header-badge">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Customer Management
+                </div>
+
+                <h3 class="header-title">
+                    {% if customer %}Edit Customer{% else %}Add Customer{% endif %}
+                </h3>
+
+                <p class="header-subtitle">
+                    Fill customer contact, GST, city, state and address details carefully.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <a href="{% url 'customer_list' %}" class="btn back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card customer-card">
+
+        <div class="customer-card-header">
+
+            <div>
+                <h4 class="customer-card-title">
+                    Customer Information
+                </h4>
+
+                <p class="customer-card-text">
+                    Add customer details for invoice billing and payment tracking.
+                </p>
+            </div>
+
+            {% if customer %}
+                <span class="badge bg-warning text-dark mode-badge">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit Mode
+                </span>
+            {% else %}
+                <span class="badge bg-primary mode-badge">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    New Customer
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" id="customerForm">
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <!-- LEFT FORM -->
+                    <div class="col-lg-8">
+
+                        <div class="form-section-title">
+                            <span>
+                                <i class="bi bi-person-badge-fill"></i>
+                            </span>
+                            Basic Customer Details
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Customer Name *
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-person"></i>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        id="nameInput"
+                                        class="form-control"
+                                        value="{{ customer.name|default:'' }}"
+                                        placeholder="Enter customer name"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Phone *
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-telephone"></i>
+                                    <input
+                                        type="text"
+                                        name="phone"
+                                        id="phoneInput"
+                                        class="form-control"
+                                        value="{{ customer.phone|default:'' }}"
+                                        placeholder="Enter phone number"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Email
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-envelope"></i>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        id="emailInput"
+                                        class="form-control"
+                                        value="{{ customer.email|default:'' }}"
+                                        placeholder="Enter email address"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    GST Number
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-receipt"></i>
+                                    <input
+                                        type="text"
+                                        name="gst_number"
+                                        id="gstInput"
+                                        class="form-control"
+                                        value="{{ customer.gst_number|default:'' }}"
+                                        placeholder="Enter GST number"
+                                    >
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="form-section-title">
+                            <span>
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </span>
+                            Address Details
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    City
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-buildings"></i>
+                                    <input
+                                        type="text"
+                                        name="city"
+                                        id="cityInput"
+                                        class="form-control"
+                                        value="{{ customer.city|default:'' }}"
+                                        placeholder="Enter city"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    State
+                                </label>
+
+                                <div class="input-icon-wrap">
+                                    <i class="bi bi-map"></i>
+                                    <input
+                                        type="text"
+                                        name="state"
+                                        id="stateInput"
+                                        class="form-control"
+                                        value="{{ customer.state|default:'' }}"
+                                        placeholder="Enter state"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">
+                                    Address
+                                </label>
+
+                                <textarea
+                                    name="address"
+                                    id="addressInput"
+                                    class="form-control"
+                                    rows="4"
+                                    placeholder="Enter complete address"
+                                >{{ customer.address|default:'' }}</textarea>
+                            </div>
+
+                            {% if customer %}
+                            <div class="col-md-12">
+                                <div class="status-box">
+
+                                    <div class="form-check">
+                                        <input
+                                            type="checkbox"
+                                            name="status"
+                                            class="form-check-input"
+                                            id="statusCheck"
+                                            {% if customer.status %}checked{% endif %}
+                                        >
+
+                                        <label class="form-check-label" for="statusCheck">
+                                            Active Customer
+                                        </label>
+                                    </div>
+
+                                    <div class="help-text">
+                                        Uncheck this if you want to disable this customer.
+                                    </div>
+
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT PREVIEW -->
+                    <div class="col-lg-4">
+
+                        <div class="preview-panel">
+
+                            <div class="preview-avatar">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+
+                            <div class="preview-title" id="previewName">
+                                {{ customer.name|default:'Customer Preview' }}
+                            </div>
+
+                            <div class="preview-subtitle">
+                                Live customer details preview
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Phone</span>
+                                <span class="preview-value" id="previewPhone">
+                                    {{ customer.phone|default:'-' }}
+                                </span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Email</span>
+                                <span class="preview-value" id="previewEmail">
+                                    {{ customer.email|default:'-' }}
+                                </span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">GST</span>
+                                <span class="preview-value" id="previewGst">
+                                    {{ customer.gst_number|default:'-' }}
+                                </span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">City</span>
+                                <span class="preview-value" id="previewCity">
+                                    {{ customer.city|default:'-' }}
+                                </span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">State</span>
+                                <span class="preview-value" id="previewState">
+                                    {{ customer.state|default:'-' }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="action-bar">
+
+                    <button type="submit" class="btn save-btn">
+                        {% if customer %}
+                            <i class="bi bi-check-circle me-2"></i>
+                            Update Customer
+                        {% else %}
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Customer
+                        {% endif %}
+                    </button>
+
+                    <a href="{% url 'customer_list' %}" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const nameInput = document.getElementById("nameInput");
+const phoneInput = document.getElementById("phoneInput");
+const emailInput = document.getElementById("emailInput");
+const gstInput = document.getElementById("gstInput");
+const cityInput = document.getElementById("cityInput");
+const stateInput = document.getElementById("stateInput");
+
+const previewName = document.getElementById("previewName");
+const previewPhone = document.getElementById("previewPhone");
+const previewEmail = document.getElementById("previewEmail");
+const previewGst = document.getElementById("previewGst");
+const previewCity = document.getElementById("previewCity");
+const previewState = document.getElementById("previewState");
+
+function updateCustomerPreview(){
+    previewName.innerText = nameInput.value || "Customer Preview";
+    previewPhone.innerText = phoneInput.value || "-";
+    previewEmail.innerText = emailInput.value || "-";
+    previewGst.innerText = gstInput.value || "-";
+    previewCity.innerText = cityInput.value || "-";
+    previewState.innerText = stateInput.value || "-";
+}
+
+[
+    nameInput,
+    phoneInput,
+    emailInput,
+    gstInput,
+    cityInput,
+    stateInput
+].forEach(function(input){
+    if(input){
+        input.addEventListener("input", updateCustomerPreview);
+    }
+});
+
+updateCustomerPreview();
+</script>
+
+{% endblock %}

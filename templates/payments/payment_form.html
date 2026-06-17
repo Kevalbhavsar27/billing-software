@@ -1,0 +1,662 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Add Payment | Smart Billing Pro
+{% endblock %}
+
+{% block page_title %}
+Add Payment
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+.payment-form-page{
+    position:relative;
+}
+
+.payment-header{
+    background:
+        linear-gradient(135deg,rgba(22,163,74,.94),rgba(37,99,235,.90)),
+        url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1600&auto=format&fit=crop");
+    background-size:cover;
+    background-position:center;
+    border-radius:28px;
+    padding:32px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(22,163,74,.22);
+}
+
+.payment-header::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    right:-100px;
+    top:-100px;
+}
+
+.payment-header-content{
+    position:relative;
+    z-index:2;
+}
+
+.header-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.header-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.header-subtitle{
+    color:rgba(255,255,255,.86);
+    font-size:15px;
+    margin-bottom:0;
+}
+
+.back-btn{
+    border-radius:15px;
+    padding:12px 18px;
+    font-weight:900;
+    border:0;
+    background:#fff;
+    color:#16a34a;
+    box-shadow:0 12px 28px rgba(0,0,0,.18);
+}
+
+.back-btn:hover{
+    background:#ecfdf5;
+    color:#15803d;
+    transform:translateY(-2px);
+}
+
+.payment-card{
+    border:none;
+    border-radius:28px;
+    background:#fff;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    overflow:hidden;
+}
+
+.payment-card-header{
+    padding:24px 28px;
+    background:#f8fafc;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.payment-card-title{
+    font-size:21px;
+    font-weight:900;
+    color:#020617;
+    margin:0;
+}
+
+.payment-card-text{
+    color:#64748b;
+    font-size:14px;
+    margin:4px 0 0;
+}
+
+.form-section-title{
+    font-size:16px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.form-section-title span{
+    width:36px;
+    height:36px;
+    border-radius:13px;
+    background:#ecfdf5;
+    color:#16a34a;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.form-label{
+    font-size:13.5px;
+    font-weight:800;
+    color:#334155;
+    margin-bottom:8px;
+}
+
+.form-control,
+.form-select{
+    min-height:50px;
+    border-radius:15px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    font-size:14px;
+    transition:.25s;
+}
+
+.form-control:focus,
+.form-select:focus{
+    background:#fff;
+    border-color:#16a34a;
+    box-shadow:0 0 0 4px rgba(22,163,74,.10);
+}
+
+textarea.form-control{
+    min-height:125px;
+    resize:vertical;
+}
+
+.help-text{
+    font-size:12.5px;
+    color:#64748b;
+    margin-top:6px;
+}
+
+.due-input{
+    background:#fef2f2!important;
+    color:#b91c1c!important;
+    font-weight:900;
+}
+
+.payment-input{
+    background:#ecfdf5!important;
+    color:#15803d!important;
+    font-weight:900;
+}
+
+.preview-panel{
+    background:linear-gradient(135deg,#f8fafc,#ecfdf5);
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+    padding:22px;
+    height:100%;
+}
+
+.preview-icon{
+    width:62px;
+    height:62px;
+    border-radius:20px;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    margin-bottom:16px;
+}
+
+.preview-title{
+    font-size:20px;
+    font-weight:900;
+    color:#020617;
+    margin-bottom:4px;
+}
+
+.preview-subtitle{
+    color:#64748b;
+    font-size:14px;
+    margin-bottom:18px;
+}
+
+.preview-row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px dashed #cbd5e1;
+}
+
+.preview-row:last-child{
+    border-bottom:0;
+}
+
+.preview-label{
+    color:#64748b;
+    font-weight:800;
+    font-size:13px;
+}
+
+.preview-value{
+    color:#020617;
+    font-weight:900;
+    text-align:right;
+}
+
+.status-box{
+    margin-top:18px;
+    padding:14px;
+    border-radius:18px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.action-bar{
+    margin-top:26px;
+    padding-top:24px;
+    border-top:1px solid #e2e8f0;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.save-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    border:0;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    color:#fff;
+    box-shadow:0 12px 28px rgba(22,163,74,.24);
+}
+
+.save-btn:hover{
+    transform:translateY(-2px);
+    color:#fff;
+}
+
+.cancel-btn{
+    border-radius:15px;
+    padding:12px 24px;
+    font-weight:900;
+    background:#f1f5f9;
+    color:#334155;
+    border:0;
+}
+
+.cancel-btn:hover{
+    background:#e2e8f0;
+    color:#020617;
+}
+
+@media(max-width:768px){
+    .payment-header{
+        padding:26px;
+        border-radius:22px;
+    }
+
+    .header-title{
+        font-size:26px;
+    }
+
+    .payment-header .text-md-end{
+        text-align:left!important;
+        margin-top:18px;
+    }
+
+    .back-btn{
+        width:100%;
+    }
+
+    .payment-card-header{
+        padding:20px;
+    }
+
+    .payment-card .card-body{
+        padding:20px!important;
+    }
+
+    .action-bar{
+        display:grid;
+    }
+
+    .save-btn,
+    .cancel-btn{
+        width:100%;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="payment-form-page">
+
+    <!-- HEADER -->
+    <div class="payment-header mb-4">
+
+        <div class="row align-items-center payment-header-content">
+
+            <div class="col-md-8">
+
+                <div class="header-badge">
+                    <i class="bi bi-cash-coin"></i>
+                    Payment Collection
+                </div>
+
+                <h3 class="header-title">
+                    Add Payment
+                </h3>
+
+                <p class="header-subtitle">
+                    Collect due payment from customer and update invoice payment status.
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-md-end">
+
+                <a href="{% url 'payment_list' %}" class="btn back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card payment-card">
+
+        <div class="payment-card-header">
+
+            <div>
+                <h4 class="payment-card-title">
+                    Payment Details
+                </h4>
+
+                <p class="payment-card-text">
+                    Select invoice, enter payment amount, method and payment note.
+                </p>
+            </div>
+
+            <span class="badge bg-success rounded-pill px-3 py-2">
+                Smart Billing Pro
+            </span>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" id="paymentForm">
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <!-- LEFT FORM -->
+                    <div class="col-lg-8">
+
+                        <div class="form-section-title">
+                            <span>
+                                <i class="bi bi-receipt"></i>
+                            </span>
+                            Invoice Payment Information
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Select Invoice *
+                                </label>
+
+                                <select name="invoice" class="form-select" id="invoiceSelect" required onchange="updateDueAmount()">
+                                    <option value="">Select Invoice</option>
+
+                                    {% for invoice in invoices %}
+                                    <option
+                                        value="{{ invoice.id }}"
+                                        data-due="{{ invoice.due_amount }}"
+                                        data-total="{{ invoice.grand_total }}"
+                                        data-customer="{{ invoice.customer.name }}"
+                                        {% if selected_invoice and selected_invoice.id == invoice.id %}selected{% endif %}
+                                    >
+                                        {{ invoice.invoice_number }} | {{ invoice.customer.name }} | Due: ₹{{ invoice.due_amount }}
+                                    </option>
+                                    {% endfor %}
+
+                                    {% if selected_invoice and selected_invoice.payment_status == 'Paid' %}
+                                    <option selected>
+                                        {{ selected_invoice.invoice_number }} already paid
+                                    </option>
+                                    {% endif %}
+                                </select>
+
+                                <div class="help-text">
+                                    Select invoice with pending due amount.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Due Amount
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="dueAmount"
+                                    class="form-control due-input"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Payment Amount *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    name="amount"
+                                    id="amountInput"
+                                    class="form-control payment-input"
+                                    placeholder="Enter payment amount"
+                                    required
+                                >
+
+                                <div class="help-text">
+                                    Enter amount received from customer.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Payment Method *
+                                </label>
+
+                                <select name="payment_method" class="form-select" id="methodInput" required>
+                                    <option value="">Select Method</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">
+                                    Note
+                                </label>
+
+                                <textarea
+                                    name="note"
+                                    id="noteInput"
+                                    class="form-control"
+                                    rows="4"
+                                    placeholder="Payment note"
+                                ></textarea>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT PREVIEW -->
+                    <div class="col-lg-4">
+
+                        <div class="preview-panel">
+
+                            <div class="preview-icon">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+
+                            <div class="preview-title">
+                                Payment Preview
+                            </div>
+
+                            <div class="preview-subtitle">
+                                Live payment summary
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Customer</span>
+                                <span class="preview-value" id="previewCustomer">-</span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Invoice Total</span>
+                                <span class="preview-value" id="previewTotal">₹0</span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Current Due</span>
+                                <span class="preview-value text-danger" id="previewDue">₹0</span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Payment Amount</span>
+                                <span class="preview-value text-success" id="previewAmount">₹0</span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Remaining Due</span>
+                                <span class="preview-value text-danger" id="previewRemaining">₹0</span>
+                            </div>
+
+                            <div class="preview-row">
+                                <span class="preview-label">Method</span>
+                                <span class="preview-value" id="previewMethod">-</span>
+                            </div>
+
+                            <div class="status-box">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <span id="paymentStatusText">
+                                    Select invoice and enter payment amount.
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="action-bar">
+
+                    <button type="submit" class="btn save-btn">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Payment
+                    </button>
+
+                    <a href="{% url 'payment_list' %}" class="btn cancel-btn">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function updateDueAmount() {
+    let select = document.getElementById('invoiceSelect');
+    let option = select.options[select.selectedIndex];
+
+    let due = option.getAttribute('data-due') || '';
+    let total = option.getAttribute('data-total') || '';
+    let customer = option.getAttribute('data-customer') || '-';
+
+    document.getElementById('dueAmount').value = due ? '₹' + due : '';
+
+    updatePreview();
+}
+
+function updatePreview() {
+    let select = document.getElementById('invoiceSelect');
+    let option = select.options[select.selectedIndex];
+
+    let due = parseFloat(option.getAttribute('data-due')) || 0;
+    let total = parseFloat(option.getAttribute('data-total')) || 0;
+    let customer = option.getAttribute('data-customer') || '-';
+
+    let amount = parseFloat(document.getElementById('amountInput').value) || 0;
+    let method = document.getElementById('methodInput').value || '-';
+
+    let remaining = due - amount;
+
+    if (remaining < 0) {
+        remaining = 0;
+    }
+
+    document.getElementById('previewCustomer').innerText = customer;
+    document.getElementById('previewTotal').innerText = '₹' + total.toFixed(2);
+    document.getElementById('previewDue').innerText = '₹' + due.toFixed(2);
+    document.getElementById('previewAmount').innerText = '₹' + amount.toFixed(2);
+    document.getElementById('previewRemaining').innerText = '₹' + remaining.toFixed(2);
+    document.getElementById('previewMethod').innerText = method;
+
+    let statusText = document.getElementById('paymentStatusText');
+
+    if (!select.value) {
+        statusText.innerText = 'Select invoice and enter payment amount.';
+    } else if (amount <= 0) {
+        statusText.innerText = 'Enter payment amount to continue.';
+    } else if (amount >= due) {
+        statusText.innerText = 'This payment will clear the full due amount.';
+    } else {
+        statusText.innerText = 'Partial payment will be recorded.';
+    }
+}
+
+const amountInput = document.getElementById('amountInput');
+const methodInput = document.getElementById('methodInput');
+
+if (amountInput) {
+    amountInput.addEventListener('input', updatePreview);
+}
+
+if (methodInput) {
+    methodInput.addEventListener('change', updatePreview);
+}
+
+updateDueAmount();
+</script>
+
+{% endblock %}
